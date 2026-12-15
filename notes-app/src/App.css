@@ -338,3 +338,47 @@ body {
     height: 60vh;
   }
 }
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-primary);
+  background: var(--bg-main);
+}
+
+.auth-form {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 380px);
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.auth-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.auth-form [role="alert"] {
+  color: var(--danger-color);
+}
+
+.auth-actions {
+  display: flex;
+  gap: 10px;
+}

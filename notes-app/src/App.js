@@ -1,13 +1,90 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import ReactMarkdown from 'react-markdown';
 import SearchBar from './components/SearchBar.js';
 import ThemeToggle from './components/ThemeToggle.js';
 import { saveTheme, loadTheme } from './utils/localStorage.js';
+import AuthForm from './components/AuthForm.js';
 import './App.css';
 
-const NOTES_URL = 'http://127.0.0.1:8080/notes';
+const API_URL = 'http://127.0.0.1:8080';
+const NOTES_PATH = '/notes';
+
+function basicAuthorization(username, password) {
+  const bytes = new TextEncoder().encode(username + ':' + password);
+  return 'Basic ' + btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+}
+
+async function authRequest(path, authorization, options = {}) {
+  try {
+    return await fetch(API_URL + path, {
+      ...options,
+      credentials: 'omit',
+      headers: { ...options.headers, Authorization: authorization }
+    });
+  } catch {
+    throw new Error('Could not connect to Spring on port 8080.');
+  }
+}
 
 function App() {
+  const [authorization, setAuthorization] = useState(null);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', loadTheme());
+  }, []);
+
+  const signOut = useCallback((message) => {
+    setNotice(message);
+    setChangingPassword(false);
+    setAuthorization(null);
+  }, []);
+
+  const signIn = async (username, password) => {
+    const header = basicAuthorization(username, password);
+    const response = await authRequest('/auth/login', header);
+    if (response.status === 401) throw new Error('Incorrect username or password.');
+    if (!response.ok) throw new Error('Could not sign in.');
+    setAuthorization(header);
+    setNotice('');
+  };
+
+  const changePassword = async (currentPassword, newPassword) => {
+    const response = await authRequest('/auth/password', authorization, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    if (response.status === 401) {
+      signOut('Sign in again to continue.');
+      return;
+    }
+    if (response.status === 403) throw new Error('The current password is incorrect.');
+    if (response.status === 400) throw new Error('Enter a nonblank new password of up to 128 characters.');
+    if (!response.ok) throw new Error('Could not change the password.');
+    signOut('Password changed. Sign in with your new password.');
+  };
+
+  if (!authorization) {
+    return <AuthForm key="login" onSubmit={signIn} notice={notice} />;
+  }
+
+  return (
+    <>
+      <div hidden={changingPassword}>
+        <NotesApp authorization={authorization} onSignOut={signOut}
+          onChangePassword={() => setChangingPassword(true)} />
+      </div>
+      {changingPassword && (
+        <AuthForm key="password" changePassword onSubmit={changePassword}
+          onCancel={() => setChangingPassword(false)} />
+      )}
+    </>
+  );
+}
+
+function NotesApp({ authorization, onSignOut, onChangePassword }) {
   const [notes, setNotes] = useState([]);
   const [markdown, setMarkdown] = useState('# Welcome to Notes App\nType your Markdown here...');
   const [tag, setTag] = useState('');
@@ -16,9 +93,13 @@ function App() {
   const [theme, setTheme] = useState('light');
   const [loadError, setLoadError] = useState(false);
 
-  const loadNotes = async () => {
+  const loadNotes = useCallback(async () => {
     try {
-      const response = await fetch(NOTES_URL);
+      const response = await authRequest(NOTES_PATH, authorization);
+      if (response.status === 401) {
+        onSignOut('Sign in again to continue.');
+        return;
+      }
       if (!response.ok) throw new Error('Failed to fetch notes');
       setNotes(await response.json());
       setLoadError(false);
@@ -26,14 +107,14 @@ function App() {
       console.error('Error loading notes from server:', error);
       setLoadError(true);
     }
-  };
+  }, [authorization, onSignOut]);
 
   useEffect(() => {
     const savedTheme = loadTheme();
     setTheme(savedTheme);
     document.documentElement.setAttribute('data-theme', savedTheme);
     loadNotes();
-  }, []);
+  }, [loadNotes]);
 
   const saveNote = async () => {
     if (!markdown.trim()) {
@@ -43,13 +124,17 @@ function App() {
 
     const editing = selectedNoteId !== null;
     try {
-      const response = await fetch(editing ? `${NOTES_URL}/${selectedNoteId}` : NOTES_URL, {
+      const response = await authRequest(editing ? `${NOTES_PATH}/${selectedNoteId}` : NOTES_PATH, authorization, {
         method: editing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ markdown, tag }),
       });
+      if (response.status === 401) {
+        onSignOut('Sign in again to continue.');
+        return;
+      }
       if (!response.ok) throw new Error(`Save failed: ${response.status}`);
 
       const savedNote = await response.json();
@@ -73,9 +158,13 @@ function App() {
     }
 
     try {
-      const response = await fetch(`${NOTES_URL}/${id}`, {
+      const response = await authRequest(`${NOTES_PATH}/${id}`, authorization, {
         method: 'DELETE',
       });
+      if (response.status === 401) {
+        onSignOut('Sign in again to continue.');
+        return;
+      }
       if (!response.ok) throw new Error(`Delete failed: ${response.status}`);
       setNotes(currentNotes => currentNotes.filter(note => note.id !== id));
       if (selectedNoteId === id) {
@@ -135,6 +224,11 @@ function App() {
         <div className="action-buttons">
           <button onClick={resetEditor} className="btn btn-new">+ New Note</button>
           <button onClick={exportNotes} className="btn btn-export">📥 Export</button>
+        </div>
+
+        <div className="action-buttons">
+          <button onClick={onChangePassword} className="btn btn-export">Change password</button>
+          <button onClick={() => onSignOut('')} className="btn btn-export">Sign out</button>
         </div>
 
         <div className="notes-list">

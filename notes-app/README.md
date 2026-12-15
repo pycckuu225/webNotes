@@ -57,7 +57,11 @@ Before you begin, ensure you have installed:
    cd notes-app
    npm start
    ```
-   The app will open in your browser at `http://localhost:3000`
+   The app opens at `http://localhost:3000`. Sign in with username `admin` and initial password `admin`.
+
+### Admin password
+
+Use **Change password** on the main screen. After saving, sign in with the new password. Spring stores the password hash in `notes-backend/data/admin-password`. The app asks you to sign in again after reloading the page.
 
 ## Usage Guide
 
@@ -93,6 +97,8 @@ Before you begin, ensure you have installed:
 - Useful for backup or migration purposes
 
 ## API Endpoints
+
+Requests to the notes API require HTTP Basic authentication. For local testing, use `curl -u admin http://127.0.0.1:8080/notes` and enter your password when prompted.
 
 ### GET /notes
 - **Description**: Retrieve all notes
