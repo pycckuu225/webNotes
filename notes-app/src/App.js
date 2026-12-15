@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import SearchBar from './components/SearchBar';
-import ThemeToggle from './components/ThemeToggle';
-import { saveToLocalStorage, loadFromLocalStorage, saveTheme, loadTheme } from './utils/localStorage';
+import SearchBar from './components/SearchBar.js';
+import ThemeToggle from './components/ThemeToggle.js';
+import { saveToLocalStorage, loadFromLocalStorage, saveTheme, loadTheme } from './utils/localStorage.js';
 import './App.css';
+
+const NOTES_URL = 'http://localhost:5000/notes';
 
 function App() {
   const [notes, setNotes] = useState([]);
@@ -42,7 +44,7 @@ function App() {
 
   const loadNotes = async () => {
     try {
-      const response = await fetch('http://localhost:5000/notes');
+      const response = await fetch(NOTES_URL);
       if (!response.ok) throw new Error('Failed to fetch notes');
       const data = await response.json();
       setNotes(data);
@@ -64,35 +66,41 @@ function App() {
       return;
     }
 
+    const editing = selectedNoteId !== null;
+    let response;
     try {
-      const response = await fetch('http://localhost:5000/notes', {
-        method: 'POST',
+      response = await fetch(editing ? `${NOTES_URL}/${selectedNoteId}` : NOTES_URL, {
+        method: editing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ markdown, tag }),
       });
-      
-      if (!response.ok) throw new Error('Failed to save note');
-      
-      const result = await response.json();
-      alert('✓ Note saved successfully!');
-      loadNotes();
-      setSelectedNoteId(result.id);
     } catch (error) {
       console.error('Error saving note:', error);
-      // Save to localStorage if server is unavailable
-      const newNote = {
-        id: Date.now(),
-        markdown,
-        tag,
-        timestamp: new Date().toISOString()
-      };
-      const updatedNotes = [...notes, newNote];
+      const updatedNotes = editing
+        ? notes.map(note => note.id === selectedNoteId ? { ...note, markdown, tag } : note)
+        : [...notes, {
+            id: Date.now(),
+            markdown,
+            tag,
+            timestamp: new Date().toISOString()
+          }];
       setNotes(updatedNotes);
       saveToLocalStorage(updatedNotes);
-      alert('⚠ Saved offline. Will sync when connection restored.');
+      alert('Saved in this browser only.');
+      return;
     }
+
+    if (!response.ok) {
+      alert('The server could not save this note.');
+      return;
+    }
+
+    const result = await response.json();
+    await loadNotes();
+    setSelectedNoteId(result.id);
+    alert('✓ Note saved successfully!');
   };
 
   const deleteNote = async (id) => {
@@ -101,9 +109,13 @@ function App() {
     }
 
     try {
-      await fetch(`http://localhost:5000/notes/${id}`, {
+      const response = await fetch(`${NOTES_URL}/${id}`, {
         method: 'DELETE',
       });
+      if (!response.ok && response.status !== 404) {
+        alert('The server could not delete this note.');
+        return;
+      }
       loadNotes();
       if (selectedNoteId === id) {
         resetEditor();

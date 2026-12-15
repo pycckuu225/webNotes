@@ -4,7 +4,7 @@
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen)](https://nodejs.org/)
 [![React Version](https://img.shields.io/badge/react-18.2.0-blue)](https://reactjs.org/)
 
-A modern, full-stack notes application built with React and Express.js. Write and preview Markdown notes with tagging functionality, search capabilities, dark mode, and offline support via localStorage backup.
+A notes application built with React and Spring Boot. Write and preview Markdown notes, organize them with tags, and search or export them.
 
 ## Features
 
@@ -27,6 +27,7 @@ A modern, full-stack notes application built with React and Express.js. Write an
 Before you begin, ensure you have installed:
 - **Node.js** (v16.0.0 or higher)
 - **npm** (comes with Node.js)
+- **JDK 25** for the Spring backend
 
 ## Getting Started
 
@@ -34,8 +35,8 @@ Before you begin, ensure you have installed:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/chetx27/notes-app-.git
-   cd notes-app-
+   git clone https://github.com/pycckuu225/webNotes.git
+   cd webNotes/notes-app
    ```
 
 2. **Install dependencies**
@@ -45,14 +46,16 @@ Before you begin, ensure you have installed:
 
 ### Running the Application
 
-1. **Start the backend server** (in one terminal)
+1. **Start the backend server** from the repository root
    ```bash
-   node server.js
+   cd notes-backend
+   ./mvnw spring-boot:run
    ```
-   The server will run on `http://localhost:5000`
+   The API listens on `http://localhost:5000`. H2 stores notes in `notes-backend/data/notes.mv.db`.
 
-2. **Start the React app** (in another terminal)
+2. **Start the React app** from the repository root in another terminal
    ```bash
+   cd notes-app
    npm start
    ```
    The app will open in your browser at `http://localhost:3000`
@@ -96,7 +99,7 @@ Before you begin, ensure you have installed:
   - View existing notes
   - Create new notes (saved locally)
   - Edit and delete notes
-- Changes sync automatically when connection is restored
+- Offline changes are stored in the browser. The app does not sync them automatically.
 
 ## API Endpoints
 
@@ -117,9 +120,14 @@ Before you begin, ensure you have installed:
 - **Response**: Created note object with ID and timestamp
 - **Example**: `POST http://localhost:5000/notes`
 
+### PUT /notes/:id
+- **Description**: Update the Markdown and tag of an existing note
+- **Request Body**: Same as `POST /notes`
+- **Response**: Updated note or 404 if the note is missing
+
 ### DELETE /notes/:id
 - **Description**: Delete a note by ID
-- **Response**: Success message or 404 if not found
+- **Response**: 204 if deleted or 404 if the note is missing
 - **Example**: `DELETE http://localhost:5000/notes/1`
 
 ## Project Structure
@@ -140,7 +148,7 @@ notes-app/
 │   ├── App.css                 # App styles with theme support
 │   ├── index.js                # React app entry point
 │   └── index.css               # Global styles
-├── server.js                   # Express.js backend server
+├── server.js                   # Original Express server
 ├── package.json                # Project dependencies and scripts
 ├── README.md                   # This file
 ├── LICENSE                     # MIT License
@@ -169,23 +177,16 @@ The editor supports standard Markdown syntax:
 - **CSS3** - Modern styling with CSS variables for theming
 
 ### Backend
-- **Express.js** 4.22.1 - Web framework
-- **CORS** 2.8.5 - Cross-origin resource sharing
+- Spring Boot with Spring MVC and JDBC
 
 ### Storage
-- In-memory storage (server-side)
+- H2 database on disk (server-side)
 - LocalStorage (client-side backup)
 
 ## Deployment
 
 ### Backend Deployment
-Deploy the Express server to platforms like:
-- Heroku
-- Railway
-- Render
-- Vercel
-
-**Important**: Update the API endpoint in `App.js` from `http://localhost:5000` to your deployed backend URL.
+The backend defaults to local development. For deployment, configure its bind address, allowed frontend origin, and persistent database storage. Set the API URL in `App.js` to the deployed backend URL.
 
 ### Frontend Deployment
 1. Build the production version:
@@ -201,18 +202,10 @@ Deploy the Express server to platforms like:
 ## Troubleshooting
 
 ### Port already in use
-If port 5000 is already in use, modify `server.js`:
-```javascript
-const PORT = process.env.PORT || 5001; // Change to any available port
-```
+Stop the process using port 5000, or change `server.port` in the Spring configuration and update the API URL in `App.js`.
 
 ### CORS errors
-Ensure the backend CORS configuration includes your frontend URL:
-```javascript
-app.use(cors({
-  origin: 'http://localhost:3000' // or your deployed frontend URL
-}));
-```
+Check that the frontend URL matches an allowed origin in the Spring `NotesController`. Local development uses port 3000.
 
 ### Notes not persisting
 - Check that the backend server is running
