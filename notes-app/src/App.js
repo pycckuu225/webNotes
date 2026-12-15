@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import SearchBar from './components/SearchBar.js';
 import ThemeToggle from './components/ThemeToggle.js';
-import { saveToLocalStorage, loadFromLocalStorage, saveTheme, loadTheme } from './utils/localStorage.js';
+import { saveTheme, loadTheme } from './utils/localStorage.js';
 import './App.css';
 
-const NOTES_URL = 'http://localhost:5000/notes';
+const NOTES_URL = 'http://127.0.0.1:8080/notes';
 
 function App() {
   const [notes, setNotes] = useState([]);
@@ -14,51 +14,26 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedNoteId, setSelectedNoteId] = useState(null);
   const [theme, setTheme] = useState('light');
-  const [isOnline, setIsOnline] = useState(true);
-
-  // Initialize theme and load notes
-  useEffect(() => {
-    const savedTheme = loadTheme();
-    setTheme(savedTheme);
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    loadNotes();
-
-    // Online/offline detection
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-
-  // Save notes to localStorage whenever they change
-  useEffect(() => {
-    if (notes.length > 0) {
-      saveToLocalStorage(notes);
-    }
-  }, [notes]);
+  const [loadError, setLoadError] = useState(false);
 
   const loadNotes = async () => {
     try {
       const response = await fetch(NOTES_URL);
       if (!response.ok) throw new Error('Failed to fetch notes');
-      const data = await response.json();
-      setNotes(data);
-      saveToLocalStorage(data); // Backup to localStorage
+      setNotes(await response.json());
+      setLoadError(false);
     } catch (error) {
       console.error('Error loading notes from server:', error);
-      // Fallback to localStorage if server is unavailable
-      const localNotes = loadFromLocalStorage();
-      if (localNotes.length > 0) {
-        setNotes(localNotes);
-        console.log('Loaded notes from localStorage backup');
-      }
+      setLoadError(true);
     }
   };
+
+  useEffect(() => {
+    const savedTheme = loadTheme();
+    setTheme(savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    loadNotes();
+  }, []);
 
   const saveNote = async () => {
     if (!markdown.trim()) {
@@ -67,40 +42,29 @@ function App() {
     }
 
     const editing = selectedNoteId !== null;
-    let response;
     try {
-      response = await fetch(editing ? `${NOTES_URL}/${selectedNoteId}` : NOTES_URL, {
+      const response = await fetch(editing ? `${NOTES_URL}/${selectedNoteId}` : NOTES_URL, {
         method: editing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ markdown, tag }),
       });
+      if (!response.ok) throw new Error(`Save failed: ${response.status}`);
+
+      const savedNote = await response.json();
+      setNotes(currentNotes => editing
+        ? currentNotes.map(note => note.id === savedNote.id ? savedNote : note)
+        : [...currentNotes, savedNote]);
+      setSelectedNoteId(savedNote.id);
+      if (loadError) {
+        await loadNotes();
+      }
+      alert('✓ Note saved successfully!');
     } catch (error) {
       console.error('Error saving note:', error);
-      const updatedNotes = editing
-        ? notes.map(note => note.id === selectedNoteId ? { ...note, markdown, tag } : note)
-        : [...notes, {
-            id: Date.now(),
-            markdown,
-            tag,
-            timestamp: new Date().toISOString()
-          }];
-      setNotes(updatedNotes);
-      saveToLocalStorage(updatedNotes);
-      alert('Saved in this browser only.');
-      return;
+      alert('Could not save this note. Check that the Spring server is running.');
     }
-
-    if (!response.ok) {
-      alert('The server could not save this note.');
-      return;
-    }
-
-    const result = await response.json();
-    await loadNotes();
-    setSelectedNoteId(result.id);
-    alert('✓ Note saved successfully!');
   };
 
   const deleteNote = async (id) => {
@@ -112,23 +76,14 @@ function App() {
       const response = await fetch(`${NOTES_URL}/${id}`, {
         method: 'DELETE',
       });
-      if (!response.ok && response.status !== 404) {
-        alert('The server could not delete this note.');
-        return;
-      }
-      loadNotes();
+      if (!response.ok) throw new Error(`Delete failed: ${response.status}`);
+      setNotes(currentNotes => currentNotes.filter(note => note.id !== id));
       if (selectedNoteId === id) {
         resetEditor();
       }
     } catch (error) {
       console.error('Error deleting note:', error);
-      // Delete from local state if server is unavailable
-      const updatedNotes = notes.filter(note => note.id !== id);
-      setNotes(updatedNotes);
-      saveToLocalStorage(updatedNotes);
-      if (selectedNoteId === id) {
-        resetEditor();
-      }
+      alert('Could not delete this note. Check that the Spring server is running.');
     }
   };
 
@@ -173,7 +128,6 @@ function App() {
       <div className="sidebar">
         <div className="sidebar-header">
           <h2>📝 Notes ({notes.length})</h2>
-          {!isOnline && <span className="offline-badge">⚠ Offline</span>}
         </div>
         
         <SearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
@@ -184,7 +138,12 @@ function App() {
         </div>
 
         <div className="notes-list">
-          {filteredNotes.length === 0 ? (
+          {loadError ? (
+            <div className="no-notes" role="status">
+              <p>Could not load notes. Start the Spring server on port 8080.</p>
+              <button onClick={loadNotes} className="btn btn-export">Retry</button>
+            </div>
+          ) : filteredNotes.length === 0 ? (
             <p className="no-notes">No notes found. {searchTerm ? 'Try a different search.' : 'Create your first note!'}</p>
           ) : (
             filteredNotes.map(note => (

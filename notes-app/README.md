@@ -17,7 +17,6 @@ A notes application built with React and Spring Boot. Write and preview Markdown
 ### New Features 
 - ** Real-time Search**: Filter notes instantly by title or tags
 - ** Dark Mode**: Toggle between light and dark themes with persistent preferences
-- ** Offline Backup**: Automatic localStorage backup for offline functionality
 - ** Responsive Design**: Modern UI that works on all screen sizes
 - ** Performance**: Optimized rendering and state management
 - ** Enhanced UI**: Beautiful, modern interface with smooth animations
@@ -51,7 +50,7 @@ Before you begin, ensure you have installed:
    cd notes-backend
    ./mvnw spring-boot:run
    ```
-   The API listens on `http://localhost:5000`. H2 stores notes in `notes-backend/data/notes.mv.db`.
+   The API listens on `http://127.0.0.1:8080`. H2 stores notes in `notes-backend/data/notes.mv.db`.
 
 2. **Start the React app** from the repository root in another terminal
    ```bash
@@ -93,20 +92,12 @@ Before you begin, ensure you have installed:
 - All notes are downloaded as a timestamped JSON file
 - Useful for backup or migration purposes
 
-### Offline Mode
-- Notes are automatically backed up to localStorage
-- If the server is unavailable, you can still:
-  - View existing notes
-  - Create new notes (saved locally)
-  - Edit and delete notes
-- Offline changes are stored in the browser. The app does not sync them automatically.
-
 ## API Endpoints
 
 ### GET /notes
 - **Description**: Retrieve all notes
 - **Response**: Array of note objects
-- **Example**: `GET http://localhost:5000/notes`
+- **Example**: `GET http://127.0.0.1:8080/notes`
 
 ### POST /notes
 - **Description**: Create a new note
@@ -118,7 +109,7 @@ Before you begin, ensure you have installed:
   }
   ```
 - **Response**: Created note object with ID and timestamp
-- **Example**: `POST http://localhost:5000/notes`
+- **Example**: `POST http://127.0.0.1:8080/notes`
 
 ### PUT /notes/:id
 - **Description**: Update the Markdown and tag of an existing note
@@ -128,7 +119,7 @@ Before you begin, ensure you have installed:
 ### DELETE /notes/:id
 - **Description**: Delete a note by ID
 - **Response**: 204 if deleted or 404 if the note is missing
-- **Example**: `DELETE http://localhost:5000/notes/1`
+- **Example**: `DELETE http://127.0.0.1:8080/notes/1`
 
 ## Project Structure
 
@@ -202,7 +193,7 @@ The backend defaults to local development. For deployment, configure its bind ad
 ## Troubleshooting
 
 ### Port already in use
-Stop the process using port 5000, or change `server.port` in the Spring configuration and update the API URL in `App.js`.
+Stop the process using port 8080, or change `server.port` in the Spring configuration and update the API URL in `App.js`.
 
 ### CORS errors
 Check that the frontend URL matches an allowed origin in the Spring `NotesController`. Local development uses port 3000.
@@ -211,7 +202,6 @@ Check that the frontend URL matches an allowed origin in the Spring `NotesContro
 - Check that the backend server is running
 - Verify the API endpoint URL in `App.js`
 - Check browser console for error messages
-- Notes should still be available in localStorage as backup
 
 ### Dark mode not persisting
 - Ensure localStorage is enabled in your browser
