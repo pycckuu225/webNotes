@@ -1,0 +1,15 @@
+**
+!notes-app/
+!notes-app/package*.json
+!notes-app/public/
+!notes-app/public/**
+!notes-app/src/
+!notes-app/src/**
+!notes-backend/
+!notes-backend/mvnw
+!notes-backend/.mvn/
+!notes-backend/.mvn/**
+!notes-backend/pom.xml
+!notes-backend/src/
+!notes-backend/src/**
+**/.DS_Store

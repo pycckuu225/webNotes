@@ -6,7 +6,7 @@ import { saveTheme, loadTheme } from './utils/localStorage.js';
 import AuthForm from './components/AuthForm.js';
 import './App.css';
 
-const API_URL = 'http://127.0.0.1:8080';
+const API_URL = process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8080' : '';
 const NOTES_PATH = '/notes';
 
 function basicAuthorization(username, password) {
