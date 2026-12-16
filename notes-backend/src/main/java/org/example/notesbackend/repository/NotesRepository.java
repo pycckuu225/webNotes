@@ -1,4 +1,4 @@
-package org.example.notesbackend;
+package org.example.notesbackend.repository;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -10,15 +10,20 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
+import org.example.notesbackend.model.Note;
+import org.example.notesbackend.model.Tag;
 
 @Repository
 public class NotesRepository {
 
+    private static final String SELECT = """
+            SELECT n.id, n.markdown, n.created_at, n.tag_id, t.name
+            FROM notes n JOIN tags t ON t.id = n.tag_id
+            """;
     private static final RowMapper<Note> NOTE_MAPPER = (row, index) -> new Note(
             row.getLong("id"),
             row.getString("markdown"),
-            row.getString("tag"),
+            new Tag(row.getLong("tag_id"), row.getString("name")),
             row.getObject("created_at", OffsetDateTime.class).toInstant());
 
     private final JdbcTemplate jdbc;
@@ -28,31 +33,29 @@ public class NotesRepository {
     }
 
     public List<Note> list() {
-        return jdbc.query("SELECT id, markdown, tag, created_at FROM notes ORDER BY id", NOTE_MAPPER);
+        return jdbc.query(SELECT + " ORDER BY n.id", NOTE_MAPPER);
     }
 
     public Optional<Note> find(long id) {
-        return jdbc.query("SELECT id, markdown, tag, created_at FROM notes WHERE id = ?", NOTE_MAPPER, id)
+        return jdbc.query(SELECT + " WHERE n.id = ?", NOTE_MAPPER, id)
                 .stream().findFirst();
     }
 
-    @Transactional
-    public Note create(String markdown, String tag) {
+    public Note create(String markdown, long tagId) {
         var key = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             var statement = connection.prepareStatement(
-                    "INSERT INTO notes (markdown, tag, created_at) VALUES (?, ?, ?)", new String[]{"ID"});
+                    "INSERT INTO notes (markdown, tag_id, created_at) VALUES (?, ?, ?)", new String[]{"ID"});
             statement.setString(1, markdown);
-            statement.setString(2, tag);
+            statement.setLong(2, tagId);
             statement.setObject(3, OffsetDateTime.now(ZoneOffset.UTC));
             return statement;
         }, key);
         return find(Objects.requireNonNull(key.getKey()).longValue()).orElseThrow();
     }
 
-    @Transactional
-    public Optional<Note> update(long id, String markdown, String tag) {
-        int updated = jdbc.update("UPDATE notes SET markdown = ?, tag = ? WHERE id = ?", markdown, tag, id);
+    public Optional<Note> update(long id, String markdown, long tagId) {
+        int updated = jdbc.update("UPDATE notes SET markdown = ?, tag_id = ? WHERE id = ?", markdown, tagId, id);
         return updated == 0 ? Optional.empty() : find(id);
     }
 

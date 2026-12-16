@@ -1,5 +1,6 @@
 package org.example.notesbackend;
 
+import org.example.notesbackend.model.Note;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

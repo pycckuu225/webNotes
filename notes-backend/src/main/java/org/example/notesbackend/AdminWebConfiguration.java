@@ -22,7 +22,7 @@ class AdminWebConfiguration implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        for (String pattern : new String[]{"/notes", "/notes/**", "/auth/**"}) {
+        for (String pattern : new String[]{"/notes", "/notes/**", "/tags", "/tags/**", "/auth/**"}) {
             registry.addMapping(pattern)
                     .allowedOrigins("http://localhost:3000", "http://127.0.0.1:3000")
                     .allowedMethods("GET", "POST", "PUT", "DELETE")
@@ -46,6 +46,6 @@ class AdminWebConfiguration implements WebMvcConfigurer {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return false;
             }
-        }).addPathPatterns("/notes", "/notes/**", "/auth/**");
+        }).addPathPatterns("/notes", "/notes/**", "/tags", "/tags/**", "/auth/**");
     }
 }

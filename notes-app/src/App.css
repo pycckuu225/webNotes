@@ -382,3 +382,12 @@ body {
   display: flex;
   gap: 10px;
 }
+
+.tag-tools { margin: 12px 0; min-width: 0; }
+.tag-tools label { display: block; margin-bottom: 6px; font-size: 14px; }
+.tag-tools p { margin-bottom: 8px; overflow-wrap: anywhere; }
+.tag-tools [role="alert"] { color: var(--danger-color); }
+.tag-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-actions .btn { flex: 1 0 auto; padding: 8px 10px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.note-tag { overflow-wrap: anywhere; }

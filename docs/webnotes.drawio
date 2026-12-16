@@ -1,0 +1,199 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="page01" name="01 Текущая схема">
+    <mxGraphModel page="1" pageWidth="1200" pageHeight="760" background="#F5F8FC">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v2" parent="1" value="WEBNOTES    /    H2                                  01    /    02" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="32" width="1100" height="24" />
+        </mxCell>
+        <mxCell id="v3" parent="1" value="Текущая схема" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=32;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="68" width="1100" height="50" />
+        </mxCell>
+        <mxCell id="v4" parent="1" value="У заметки один необязательный тег. Все столбцы имеют ограничение NOT NULL." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="123" width="1100" height="44" />
+        </mxCell>
+        <mxCell id="notes" parent="1" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;group;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="210" width="480" height="234" />
+        </mxCell>
+        <mxCell id="v6" parent="notes" value="notes" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=12;fontSize=21;fontStyle=1;fontColor=#FFFFFF;fillColor=#193D62;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="50" />
+        </mxCell>
+        <mxCell id="notesid" parent="notes" value="id" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="50" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v8" parent="notesid" value="PK" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v9" parent="notesid" value="BIGINT" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="notesmarkdown" parent="notes" value="markdown" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="96" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v11" parent="notesmarkdown" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v12" parent="notesmarkdown" value="CLOB" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="notestag" parent="notes" value="tag" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="142" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v14" parent="notestag" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v15" parent="notestag" value="VARCHAR" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="notescreated_at" parent="notes" value="created_at" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="188" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v17" parent="notescreated_at" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v18" parent="notescreated_at" value="TIMESTAMP WITH TIME ZONE" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="v19" parent="1" value="1НФ" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="590" y="180" width="550" height="30" />
+        </mxCell>
+        <mxCell id="v20" parent="1" value="Поле tag хранит один тег. Пустая строка означает, что пользователь не указал тег." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="590" y="210" width="550" height="66" />
+        </mxCell>
+        <mxCell id="v21" parent="1" value="2НФ" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="590" y="285" width="550" height="30" />
+        </mxCell>
+        <mxCell id="v22" parent="1" value="Ключ состоит из одного поля id. Частичная зависимость от ключа невозможна." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="590" y="315" width="550" height="66" />
+        </mxCell>
+        <mxCell id="v23" parent="1" value="3НФ" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="590" y="390" width="550" height="30" />
+        </mxCell>
+        <mxCell id="v24" parent="1" value="id определяет markdown, tag и created_at. По правилам приложения эти поля не определяют друг друга." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="590" y="420" width="550" height="66" />
+        </mxCell>
+        <mxCell id="v25" parent="1" value="Почему тег может повторяться" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="510" width="1100" height="30" />
+        </mxCell>
+        <mxCell id="v26" parent="1" value="У нескольких заметок может быть тег «Учёба». Само повторение названия не нарушает 3НФ. Приложение не хранит других свойств тега." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="540" width="1100" height="66" />
+        </mxCell>
+        <mxCell id="v27" parent="1" value="Границы схемы" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="625" width="1100" height="30" />
+        </mxCell>
+        <mxCell id="v28" parent="1" value="PK обозначает первичный ключ. H2 создаёт id автоматически. Приложение хранит хеш пароля администратора в файле data/admin-password вне базы." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="655" width="1100" height="66" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page02" name="02 Один обязательный тег">
+    <mxGraphModel page="1" pageWidth="1200" pageHeight="760" background="#F5F8FC">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v2" parent="1" value="WEBNOTES    /    H2                                  02    /    02" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="32" width="1100" height="24" />
+        </mxCell>
+        <mxCell id="v3" parent="1" value="Один обязательный тег" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=32;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="68" width="1100" height="50" />
+        </mxCell>
+        <mxCell id="v4" parent="1" value="Проект схемы в 3НФ. У каждой заметки ровно один тег. Один и тот же тег может быть у нескольких заметок." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="123" width="1100" height="44" />
+        </mxCell>
+        <mxCell id="tags" parent="1" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;group;" vertex="1">
+          <mxGeometry as="geometry" x="70" y="254" width="355" height="142" />
+        </mxCell>
+        <mxCell id="v6" parent="tags" value="tags" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=12;fontSize=21;fontStyle=1;fontColor=#FFFFFF;fillColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="355" height="50" />
+        </mxCell>
+        <mxCell id="tagsid" parent="tags" value="id" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="50" width="355" height="46" />
+        </mxCell>
+        <mxCell id="v8" parent="tagsid" value="PK" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v9" parent="tagsid" value="BIGINT" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="187" height="46" />
+        </mxCell>
+        <mxCell id="tagsname" parent="tags" value="name" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="96" width="355" height="46" />
+        </mxCell>
+        <mxCell id="v11" parent="tagsname" value="UQ" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v12" parent="tagsname" value="VARCHAR" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="187" height="46" />
+        </mxCell>
+        <mxCell id="notes" parent="1" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;group;" vertex="1">
+          <mxGeometry as="geometry" x="650" y="208" width="480" height="234" />
+        </mxCell>
+        <mxCell id="v14" parent="notes" value="notes" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=12;fontSize=21;fontStyle=1;fontColor=#FFFFFF;fillColor=#193D62;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="0" width="480" height="50" />
+        </mxCell>
+        <mxCell id="notesid" parent="notes" value="id" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="50" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v16" parent="notesid" value="PK" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v17" parent="notesid" value="BIGINT" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="notesmarkdown" parent="notes" value="markdown" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="96" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v19" parent="notesmarkdown" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v20" parent="notesmarkdown" value="CLOB" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="notestag_id" parent="notes" value="tag_id" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="142" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v22" parent="notestag_id" value="FK" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v23" parent="notestag_id" value="BIGINT NOT NULL" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="notescreated_at" parent="notes" value="created_at" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;shape=rectangle;spacingLeft=76;fillColor=#FFFFFF;strokeColor=#CEDAE6;" vertex="1">
+          <mxGeometry as="geometry" x="0" y="188" width="480" height="46" />
+        </mxCell>
+        <mxCell id="v25" parent="notescreated_at" value="" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontColor=#087568;fontSize=13;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="10" y="0" width="66" height="46" />
+        </mxCell>
+        <mxCell id="v26" parent="notescreated_at" value="TIMESTAMP WITH TIME ZONE" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=right;fontSize=12;" vertex="1">
+          <mxGeometry as="geometry" x="158" y="0" width="312" height="46" />
+        </mxCell>
+        <mxCell id="edgetagsid" parent="1" edge="1" source="tagsid" target="notestag_id" style="edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#35516C;strokeWidth=2;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="v28" parent="1" value="1          к          0…N" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;align=center;fontStyle=1;" vertex="1">
+          <mxGeometry as="geometry" x="435" y="265" width="205" height="32" />
+        </mxCell>
+        <mxCell id="v29" parent="1" value="Как читать связь" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="455" width="1100" height="30" />
+        </mxCell>
+        <mxCell id="v30" parent="1" value="notes.tag_id ссылается на tags.id. Значение tag_id обязательно и может повторяться. Название тега уникально и не может быть пустым. Тег может существовать без заметок." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="485" width="1100" height="66" />
+        </mxCell>
+        <mxCell id="v31" parent="1" value="Пример" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="550" width="1100" height="30" />
+        </mxCell>
+        <mxCell id="v32" parent="1" value="У тега «Учёба» id = 7. Если заметки 12 и 15 относятся к учёбе, в обеих строках notes будет tag_id = 7. Название хранится один раз в tags." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="580" width="1100" height="66" />
+        </mxCell>
+        <mxCell id="v33" parent="1" value="Почему это 3НФ" style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;fontSize=19;fontStyle=1;fontColor=#087568;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="645" width="1100" height="30" />
+        </mxCell>
+        <mxCell id="v34" parent="1" value="В notes текст, дата и ссылка на тег зависят от id заметки. Название тега зависит от id тега и хранится в tags. Промежуточная таблица не нужна." style="text;align=left;whiteSpace=wrap;fontSize=16;fontColor=#173452;strokeColor=none;fillColor=none;" vertex="1">
+          <mxGeometry as="geometry" x="50" y="675" width="1100" height="66" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -87,7 +87,14 @@ function App() {
 function NotesApp({ authorization, onSignOut, onChangePassword }) {
   const [notes, setNotes] = useState([]);
   const [markdown, setMarkdown] = useState('# Welcome to Notes App\nType your Markdown here...');
-  const [tag, setTag] = useState('');
+  const [tags, setTags] = useState([]);
+  const [tagId, setTagId] = useState('');
+  const [filterId, setFilterId] = useState('');
+  const [tagAction, setTagAction] = useState('');
+  const [tagName, setTagName] = useState('');
+  const [tagError, setTagError] = useState('');
+  const [savingTag, setSavingTag] = useState(false);
+  const selectedTag = tags.find(tag => String(tag.id) === tagId);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedNoteId, setSelectedNoteId] = useState(null);
   const [theme, setTheme] = useState('light');
@@ -95,12 +102,16 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
 
   const loadNotes = useCallback(async () => {
     try {
-      const response = await authRequest(NOTES_PATH, authorization);
-      if (response.status === 401) {
+      const [response, tagResponse] = await Promise.all([
+        authRequest(NOTES_PATH, authorization),
+        authRequest('/tags', authorization)
+      ]);
+      if (response.status === 401 || tagResponse.status === 401) {
         onSignOut('Sign in again to continue.');
         return;
       }
-      if (!response.ok) throw new Error('Failed to fetch notes');
+      if (!response.ok || !tagResponse.ok) throw new Error('Failed to fetch notes or tags');
+      setTags(await tagResponse.json());
       setNotes(await response.json());
       setLoadError(false);
     } catch (error) {
@@ -116,7 +127,54 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
     loadNotes();
   }, [loadNotes]);
 
+  const startTagAction = action => {
+    setTagAction(action);
+    setTagName(action === 'rename' ? selectedTag.name : '');
+    setTagError('');
+  };
+
+  const submitTag = async event => {
+    event.preventDefault();
+    const deleting = tagAction === 'delete';
+    const creating = tagAction === 'create';
+    if (!deleting && !tagName.trim()) {
+      setTagError('Enter a tag name.');
+      return;
+    }
+    setSavingTag(true);
+    try {
+      const response = await authRequest(creating ? '/tags' : '/tags/' + tagId, authorization, {
+        method: creating ? 'POST' : deleting ? 'DELETE' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: deleting ? undefined : JSON.stringify({ name: tagName.trim() })
+      });
+      if (response.status === 401) return onSignOut('Sign in again to continue.');
+      if (response.status === 409) {
+        setTagError(deleting ? 'This tag is in use. Reassign its notes first.' : 'This tag already exists.');
+        return;
+      }
+      if (!response.ok) throw new Error('Could not update tags.');
+      if (deleting) {
+        setTags(items => items.filter(item => String(item.id) !== tagId));
+        setTagId('');
+        if (filterId === tagId) setFilterId('');
+      } else {
+        const saved = await response.json();
+        setTags(items => [...items.filter(item => item.id !== saved.id), saved]
+          .sort((a, b) => a.name.localeCompare(b.name)));
+        setTagId(String(saved.id));
+        setNotes(items => items.map(note => note.tag.id === saved.id ? { ...note, tag: saved } : note));
+      }
+      startTagAction('');
+    } catch (error) {
+      setTagError(error.message);
+    } finally {
+      setSavingTag(false);
+    }
+  };
+
   const saveNote = async () => {
+    if (!selectedTag) return alert('Choose or create a tag first.');
     if (!markdown.trim()) {
       alert('Please write something before saving!');
       return;
@@ -129,7 +187,7 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ markdown, tag }),
+        body: JSON.stringify({ markdown, tagId: selectedTag.id }),
       });
       if (response.status === 401) {
         onSignOut('Sign in again to continue.');
@@ -142,6 +200,7 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
         ? currentNotes.map(note => note.id === savedNote.id ? savedNote : note)
         : [...currentNotes, savedNote]);
       setSelectedNoteId(savedNote.id);
+      if (filterId && filterId !== tagId) setFilterId('');
       if (loadError) {
         await loadNotes();
       }
@@ -178,13 +237,15 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
 
   const selectNote = (note) => {
     setMarkdown(note.markdown);
-    setTag(note.tag);
+    setTagId(String(note.tag.id));
+    startTagAction('');
     setSelectedNoteId(note.id);
   };
 
   const resetEditor = () => {
     setMarkdown('# New Note\nType here...');
-    setTag('');
+    setTagId(filterId);
+    startTagAction('');
     setSelectedNoteId(null);
   };
 
@@ -206,8 +267,9 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
   };
 
   const filteredNotes = notes.filter(note =>
-    note.markdown.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    note.tag.toLowerCase().includes(searchTerm.toLowerCase())
+    (!filterId || String(note.tag.id) === filterId) &&
+    (note.markdown.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    note.tag.name.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -221,6 +283,11 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
         
         <SearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
         
+        <select className="tag-input" aria-label="Filter by tag" value={filterId}
+          onChange={event => setFilterId(event.target.value)}>
+          <option value="">All tags</option>
+          {tags.map(tag => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
+        </select>
         <div className="action-buttons">
           <button onClick={resetEditor} className="btn btn-new">+ New Note</button>
           <button onClick={exportNotes} className="btn btn-export">📥 Export</button>
@@ -247,7 +314,7 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
                 onClick={() => selectNote(note)}
               >
                 <h4>{note.markdown.split('\n')[0].replace('#', '').trim() || 'Untitled'}</h4>
-                {note.tag && <span className="note-tag">🏷️ {note.tag}</span>}
+                {note.tag && <span className="note-tag">🏷️ {note.tag.name}</span>}
                 <small className="note-timestamp">{new Date(note.timestamp).toLocaleString()}</small>
                 <button 
                   onClick={(e) => { e.stopPropagation(); deleteNote(note.id); }} 
@@ -271,14 +338,38 @@ function NotesApp({ authorization, onSignOut, onChangePassword }) {
             onChange={(e) => setMarkdown(e.target.value)}
             placeholder="Type your Markdown here..."
           />
-          <input
-            type="text"
-            placeholder="Add a tag (optional)"
-            value={tag}
-            onChange={(e) => setTag(e.target.value)}
-            className="tag-input"
-          />
-          <button onClick={saveNote} className="btn btn-save">💾 Save Note</button>
+          <div className="tag-tools">
+            <label htmlFor="note-tag">Tag (required)</label>
+            <select id="note-tag" required className="tag-input" value={tagId} disabled={!!tagAction}
+              onChange={event => setTagId(event.target.value)}>
+              <option value="" disabled>Choose a tag</option>
+              {tags.map(tag => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
+            </select>
+            {tagAction ? (
+              <form onSubmit={submitTag}>
+                {tagAction === 'delete' ? <p>Delete “{selectedTag?.name}”?</p> : (
+                  <input autoFocus required maxLength={100} className="tag-input" aria-label="Tag name"
+                    placeholder="Tag name" value={tagName} onChange={event => setTagName(event.target.value)} />
+                )}
+                {tagError && <p role="alert">{tagError}</p>}
+                <div className="tag-actions">
+                  <button disabled={savingTag} className="btn btn-new" type="submit">
+                    {{ create: 'Create tag', rename: 'Rename for all notes', delete: 'Delete tag' }[tagAction]}
+                  </button>
+                  <button disabled={savingTag} className="btn btn-export" type="button" onClick={() => startTagAction('')}>Cancel</button>
+                </div>
+              </form>
+            ) : (
+              <div className="tag-actions">
+                <button className="btn btn-export" onClick={() => startTagAction('create')}>+ New tag</button>
+                {selectedTag && <>
+                  <button className="btn btn-export" onClick={() => startTagAction('rename')}>Rename</button>
+                  <button className="btn btn-export" onClick={() => startTagAction('delete')}>Delete tag</button>
+                </>}
+              </div>
+            )}
+          </div>
+          <button disabled={!selectedTag || !!tagAction || savingTag} onClick={saveNote} className="btn btn-save">💾 Save Note</button>
         </div>
 
         <div className="preview-section">
